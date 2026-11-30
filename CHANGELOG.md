@@ -1,5 +1,44 @@
 # SkinDeep
 
+## 1.9.0
+
+- **Obscure Azeroth:** thirteen deep cuts from the game's history join the
+  **World** tab. Each is a secret feat, and the Feats tab gives only a
+  riddle.
+  - **Barrens Chat** gives every hit a line of General chat, and crits flood
+    it until someone asks where Mankrik's wife is.
+  - **Princess:** Brackwell Pumpkin Patch's prize boar charges through, and
+    her crits wear a crown.
+  - **Deeprun Tram:** the tram rattles past, ALL ABOARD!, and something with
+    a long neck rises out of the water below the tracks.
+  - **CLUCK!:** a battle chicken bursts out in a storm of feathers.
+  - **Jumper Cables:** goblin clamps spark on both sides, CLEAR!, and the
+    charge jumps across.
+  - **Mr. Pinchy:** the magical crawdad clacks and grants a wish.
+  - **Bang the Gong:** Zul'Farrak's gong rings out across the sand.
+  - **Broken Tooth:** the Badlands' fastest cat pounces in a flurry of six
+    rakes.
+  - **Undercut!:** every hit wears a gold price tag, and crits get undercut
+    by a single copper.
+  - **Need Roll:** the loot dice tumble, and crits roll Need and win.
+  - **Noggenfogger:** crits flash to a skeleton, drift down on a feather,
+    then shrink.
+  - **Many Whelps:** crits loose the whole brood.
+  - **Lost in Battle:** Mankrik's quest completes at last.
+- **Seven art styles** join the **Styles** tab, each earned by a feat:
+  - **Stained Glass** (`/pray`): a rose window that shatters into colored
+    shards.
+  - **Origami** (`/bow`): paper cranes fold open and fly off.
+  - **Watercolor** (`/wave`): pigment blooms, bleeds and drips.
+  - **Neon Sign** (hits at night): a pink tube that flickers, buzzes and
+    sparks.
+  - **Chalkboard** (250 quests): numbers in chalk, circled twice in a puff
+    of dust.
+  - **Blueprint** (250 crafts): drafted on a grid with dimension lines, then
+    stamped APPROVED.
+  - **Claymation** (`/laugh`): squishy clay numbers pressed by a thumb.
+- SkinDeep now has **203 skins**.
+
 ## 1.8.0
 
 - **Twenty World skins** on a new **World** tab, each earned in the world:
