@@ -24,6 +24,8 @@ FunSkins.lua
 PopSkins.lua
 AnimeSkins.lua
 WorldSkins.lua
+ObscureSkins.lua
+ArtSkins.lua
 RaceSkins.lua
 Effects.lua
 Core.lua
