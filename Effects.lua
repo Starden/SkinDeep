@@ -736,3 +736,23 @@ upgrade("iaido", {
     critUnder = { E.ground(-30, 200, WHITE, 0.62, 0.5, 0.7) },
     critOver = { E.star(0, -36, 70, WHITE, 0.54, 0.25), E.star(0, 0, 130, { 1, 0.95, 0.85 }, 0.62, 0.22) },
 })
+
+---------------------------------------------------------------------------
+-- Obscure Azeroth and the art styles (they have their own effects; these
+-- give the quieter ones a payoff)
+---------------------------------------------------------------------------
+upgrade("barrenschat", {
+    critOver = { E.star(0, -60, 70, { 1, 0.9, 0.55 }, 0.5, 0.3), E.star(0, 0, 90, { 1, 0.85, 0.6 }, 0, 0.22) },
+    particles3 = E.motes({ 1, 0.85, 0.6 }, 0.5, 8),
+})
+upgrade("blueprint", {
+    critOver = { E.star(-64, -24, 40, WHITE, 0.5, 0.25), E.star(64, -24, 40, WHITE, 0.5, 0.25), E.star(0, 0, 90, { 0.75, 0.9, 1 }, 0.05, 0.22) },
+    particles3 = E.motes({ 0.8, 0.92, 1 }, 0.3, 8),
+})
+upgrade("claymation", {
+    critUnder = { E.ground(-30, 140, { 0.9, 0.55, 0.3 }, 0.24, 0.4), E.ground(-30, 150, { 0.9, 0.55, 0.3 }, 0.48, 0.4) },
+    critOver = { E.star(-16, 2, 50, { 1, 0.8, 0.6 }, 0.24, 0.18), E.star(18, -4, 50, { 1, 0.8, 0.6 }, 0.48, 0.18) },
+})
+upgrade("origami", {
+    critOver = { E.star(0, 10, 90, { 1, 0.95, 0.85 }, 0.2, 0.25), E.spiral(0, 30, 70, 130, { 1, 0.7, 0.6 }, 0.2, 0.8, 0.45) },
+})

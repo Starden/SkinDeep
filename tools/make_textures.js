@@ -2367,6 +2367,242 @@ Object.assign(TEXTURES, {
   }],
 });
 
+// --- Obscure Azeroth and new art styles -------------------------------------------
+// An ellipse test in pixel space.
+const ell = (x, y, cx, cy, rx, ry) => Math.hypot((x - cx) / rx, (y - cy) / ry);
+Object.assign(TEXTURES, {
+  // Princess, the prize boar: pink, round, a snout, a curly tail, little legs.
+  boar: [128, 64, (u, v) => {
+    const x = u * 64, y = v * 32;
+    const PINK = [0.95, 0.62, 0.7], DEEP = [0.78, 0.42, 0.52];
+    if (Math.hypot(x - 46, y - 2) < 2.2) return C(1, [0.15, 0.05, 0.08]);                 // eye
+    if (ell(x, y, 56, -6, 6, 5) < 1) return C(1, ell(x, y, 57, -6, 2, 3) < 1 || ell(x, y, 54, -6, 1.3, 2) < 1 ? DEEP : [0.98, 0.7, 0.78]);
+    if (inTri(x, y, [36, 12], [44, 14], [36, 24])) return C(1, DEEP);                       // ear
+    const body = ell(x, y, -4, -2, 38, 20) < 1 || ell(x, y, 38, 0, 18, 15) < 1;
+    for (const lx of [-28, -14, 10, 24]) if (Math.abs(x - lx) < 4 && y < -14 && y > -30) return C(1, y < -26 ? [0.4, 0.2, 0.22] : DEEP);
+    if (Math.abs(Math.hypot(x + 46, y - 6) - 5) < 1.4 && x < -42) return C(1, DEEP);          // tail curl
+    if (!body) return 0;
+    const shade = clamp(0.75 + 0.35 * (y + 20) / 40 - 0.15 * Math.max(0, (x - 30) / 30));
+    return C(1, rgb(PINK, shade + 0.1));
+  }],
+  crown: [64, 32, (u, v) => {
+    const x = u * 32, y = v * 16;
+    const band = y > -12 && y < -2 && Math.abs(x) < 24;
+    const points = [-20, 0, 20].some(px => inTri(x, y, [px - 8, -2], [px + 8, -2], [px, 13]));
+    const gem = [-20, 0, 20].some(px => Math.hypot(x - px, y + 7) < 2.6);
+    if (gem) return C(1, [0.9, 0.15, 0.25]);
+    if (band || points) return C(1, mix([0.75, 0.48, 0.08], [1, 0.9, 0.45], (y + 12) / 25));
+    return 0;
+  }],
+  // The Deeprun Tram's car: a brass-trimmed carriage with lit windows.
+  tramcar: [128, 64, (u, v) => {
+    const x = u * 64, y = v * 32;
+    if (Math.abs(x) > 60 || y < -26 || y > 26) return 0;
+    if (y < -20) return Math.hypot(((x + 64) % 24) - 12, y + 24) < 5 ? C(1, [0.25, 0.22, 0.2]) : 0;   // wheels
+    if (y > 20) return Math.abs(x) < 54 ? C(1, [0.55, 0.4, 0.2]) : 0;                                      // roof
+    const win = y > -4 && y < 12 && (((x + 60) % 20) > 4) && Math.abs(x) < 52;
+    if (win) return C(1, mix([1, 0.86, 0.45], [1, 0.95, 0.75], (y + 4) / 16));
+    if (Math.abs(y + 10) < 1.5 || Math.abs(y - 16) < 1.5) return C(1, [0.95, 0.75, 0.3]);
+    return C(1, rgb([0.45, 0.28, 0.14], 0.85 + 0.2 * (y + 20) / 40));
+  }],
+  // Something long-necked rising from the water.
+  seaserpent: [64, 128, (u, v) => {
+    const x = u * 32, y = v * 64;
+    const neckX = -6 + 10 * Math.sin((y + 64) / 40);
+    const w = 9 - (y + 64) / 22;
+    if (y < 40 && Math.abs(x - neckX) < w) return [1, 0.4 + 0.25 * (x > neckX ? 1 : 0)];
+    if (ell(x, y, 6, 44, 13, 8) < 1) return Math.hypot(x - 12, y - 47) < 2 ? [1, 1] : [1, 0.55];
+    return 0;
+  }],
+  // A chicken mid-cluck.
+  chicken: [64, 64, (u, v) => {
+    const x = u * 32, y = v * 32;
+    if (Math.hypot(x - 12, y - 14) < 1.6) return C(1, [0.05, 0.05, 0.05]);
+    if (inTri(x, y, [17, 13], [17, 8], [26, 10])) return C(1, [1, 0.62, 0.1]);
+    if ([[8, 23], [12, 25], [16, 23]].some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 3)) return C(1, [0.9, 0.12, 0.12]);
+    if (ell(x, y, 15, 6, 3, 4) < 1 && y < 4) return C(1, [0.9, 0.12, 0.12]);
+    for (const lx of [-4, 4]) if (Math.abs(x - lx) < 1.4 && y < -12 && y > -26) return C(1, [1, 0.62, 0.1]);
+    const head = Math.hypot(x - 12, y - 12) < 8, body = ell(x, y, -2, -2, 17, 12) < 1;
+    const tail = inTri(x, y, [-16, 4], [-26, 14], [-14, -6]);
+    const wing = ell(x, y, -4, -1, 10, 6) < 1 && y > -6;
+    if (wing) return C(1, [0.86, 0.84, 0.78]);
+    if (head || body || tail) return C(1, rgb([0.98, 0.97, 0.93], 0.88 + 0.12 * clamp((y + 14) / 28)));
+    return 0;
+  }],
+  // A jumper-cable clamp: copper jaws on an insulated grip.
+  cableclamp: [64, 32, (u, v) => {
+    const x = u * 32, y = v * 16;
+    const grip = x < 4 && x > -28 && Math.abs(y) < 5 + (x + 28) * 0.05;
+    const jawTop = inTri(x, y, [2, 2], [30, 6], [2, 11]), jawBot = inTri(x, y, [2, -2], [30, -6], [2, -11]);
+    if (jawTop || jawBot) return C(1, ((Math.floor(x / 3)) % 2) ? [0.95, 0.6, 0.3] : [0.75, 0.42, 0.18]);
+    if (grip) return C(1, rgb([0.85, 0.12, 0.1], 0.75 + 0.4 * (y + 5) / 10));
+    return 0;
+  }],
+  // Mr. Pinchy: a crawdad, claws raised.
+  crawdad: [64, 64, (u, v) => {
+    const x = u * 32, y = v * 32;
+    const RED = [0.85, 0.3, 0.15], DARK = [0.6, 0.16, 0.08];
+    if (Math.hypot(x + 4, y - 4) < 1.6 || Math.hypot(x - 4, y - 4) < 1.6) return C(1, [0.05, 0.05, 0.05]);
+    const body = ell(x, y, 0, -6, 7, 14) < 1;
+    const seg = body && Math.abs(((y + 40) % 5) - 2.5) < 0.6 && y < -6;
+    for (const s of [-1, 1]) {
+      if (segDist(x, y, s * 5, 2, s * 14, 10) < 2.4) return C(1, DARK);
+      if (ell(x, y, s * 19, 16, 6, 8) < 1) return C(1, Math.abs(x - s * 19) < 1 && y > 14 ? [0.3, 0.05, 0.02] : RED);
+      for (const ly of [-2, -8, -14]) if (segDist(x, y, s * 6, ly, s * 14, ly - 6) < 1) return C(1, DARK);
+    }
+    if (inTri(x, y, [-7, -18], [7, -18], [0, -28])) return C(1, DARK);
+    if (body) return C(1, seg ? DARK : RED);
+    return 0;
+  }],
+  // Zul'Farrak's gong: a bronze disc with rings and a boss, on a wooden frame.
+  gong: [128, 128, (u, v) => {
+    const x = u * 64, y = v * 64;
+    if ((Math.abs(x + 56) < 4 || Math.abs(x - 56) < 4) && y < 58) return C(1, [0.38, 0.24, 0.12]);
+    if (Math.abs(y - 56) < 4 && Math.abs(x) < 62) return C(1, [0.45, 0.28, 0.14]);
+    if (Math.abs(x) < 1 && y > 36 && y < 54) return C(1, [0.3, 0.25, 0.2]);
+    const r = Math.hypot(x, y + 2);
+    if (r > 40) return 0;
+    let c = mix([1, 0.88, 0.5], [0.62, 0.36, 0.1], r / 40);
+    if (Math.abs(r - 30) < 1.2 || Math.abs(r - 20) < 1) c = rgb(c, 0.7);
+    if (r < 8) c = mix([1, 0.95, 0.7], [0.8, 0.55, 0.2], r / 8);
+    if (Math.hypot(x + 12, y - 12) < 6) c = mix(c, [1, 1, 0.9], 0.5);
+    return C(1, c);
+  }],
+  // A great cat's head in profile (Broken Tooth).
+  cathead: [64, 64, (u, v) => {
+    const x = u * 32, y = v * 32;
+    if (Math.hypot(x - 8, y - 4) < 2) return [1, 1];
+    const head = ell(x, y, 0, 0, 16, 13) < 1 || ell(x, y, 14, -6, 10, 7) < 1;
+    const ear = inTri(x, y, [-10, 8], [-2, 10], [-8, 22]) || inTri(x, y, [-2, 10], [6, 10], [2, 22]);
+    const fang = inTri(x, y, [16, -10], [20, -10], [17, -18]);
+    if (fang) return [1, 1];
+    return head || ear ? [1, 0.28] : 0;
+  }],
+  // An auction price tag (the number is written on it).
+  pricetag: [128, 32, (u, v) => {
+    const x = u * 64, y = v * 16;
+    const body = pip(x, y, [[-60, -13], [44, -13], [60, 0], [44, 13], [-60, 13]]);
+    if (!body) return 0;
+    if (Math.hypot(x - 46, y) < 3) return 0;
+    if (polyEdge(x, y, [[-60, -13], [44, -13], [60, 0], [44, 13], [-60, 13]]) < 1.6) return [1, 0.6];
+    return [1, 0.92];
+  }],
+  // A loot die: white, rounded, green pips.
+  lootdie: [32, 32, (u, v) => {
+    const x = u * 16, y = v * 16;
+    if (roundBox(x, y, 13, 13, 4) > 0) return 0;
+    if ([[-6, 6], [6, -6], [0, 0], [6, 6], [-6, -6]].some(([px, py]) => Math.hypot(x - px, y - py) < 2.3)) return C(1, [0.15, 0.7, 0.25]);
+    return C(1, mix([1, 1, 1], [0.78, 0.78, 0.8], (x - y + 26) / 52));
+  }],
+  // Quest marks: a gold exclamation (available) and question (turn in).
+  questmark: [32, 64, (u, v) => {
+    const x = u * 16, y = v * 32;
+    const bar = Math.abs(x) < 5 * (y + 8) / 36 + 2 && y > -6 && y < 28;
+    const dot = Math.hypot(x, y + 20) < 5;
+    if (!bar && !dot) return 0;
+    return C(1, mix([0.8, 0.5, 0.05], [1, 0.95, 0.45], (16 - x) / 32 + 0.2));
+  }],
+  questturn: [32, 64, (u, v) => {
+    const x = u * 16, y = v * 32;
+    const hook = Math.abs(Math.hypot(x, y - 14) - 9) < 3.6 && !(x < -2 && y < 14);
+    const stem = Math.abs(x) < 3.6 && y > -8 && y < 6;
+    const dot = Math.hypot(x, y + 20) < 4.6;
+    if (!hook && !stem && !dot) return 0;
+    return C(1, mix([0.8, 0.5, 0.05], [1, 0.95, 0.45], (16 - x) / 32 + 0.2));
+  }],
+  // A fallen body seen from the side (Lost in Battle).
+  corpse: [128, 32, (u, v) => {
+    const x = u * 64, y = v * 16;
+    const body = ell(x, y, -4, -4, 38, 7) < 1, head = Math.hypot(x - 40, y + 2) < 8;
+    const horn = inTri(x, y, [38, 4], [44, 4], [36, 14]);
+    const arm = segDist(x, y, 10, 0, 22, 8) < 3;
+    return body || head || horn || arm ? [1, horn ? 0.9 : 0.35] : 0;
+  }],
+  // A whelp in flight: a little dragon.
+  whelp: [64, 64, (u, v) => {
+    const x = u * 32, y = v * 32;
+    const body = ell(x, y, 0, -2, 12, 6) < 1, head = Math.hypot(x - 13, y + 1) < 5;
+    const snout = inTri(x, y, [16, 1], [16, -4], [24, -2]);
+    const tail = segDist(x, y, -10, -2, -26, -10) < 3 - (x < -10 ? (-10 - x) * 0.12 : 0);
+    const wing = inTri(x, y, [-6, 2], [6, 2], [-8, 26]) || inTri(x, y, [0, 2], [10, 2], [16, 24]);
+    if (Math.hypot(x - 14, y) < 1.2) return [1, 1];
+    return body || head || snout || tail || wing ? [1, wing ? 0.55 : 0.3] : 0;
+  }],
+  // Stained glass: a rose window, and a single leaded shard.
+  rosewindow: [128, 128, (u, v) => {
+    const [r, a] = polar(u, v);
+    if (r > 0.96) return 0;
+    const PANES = [[0.85, 0.15, 0.15], [0.15, 0.35, 0.85], [0.95, 0.75, 0.15], [0.2, 0.65, 0.3], [0.6, 0.2, 0.7]];
+    const ring = r < 0.3 ? 0 : r < 0.62 ? 1 : 2;
+    const segs = [6, 12, 18][ring];
+    const k = (a / (Math.PI * 2)) * segs, f = ((k % 1) + 1) % 1;
+    const lead = Math.abs(r - 0.3) < 0.02 || Math.abs(r - 0.62) < 0.02 || r > 0.93 || (Math.min(f, 1 - f) * r * 6.28 / segs) < 0.018;
+    if (lead) return C(1, [0.12, 0.1, 0.1]);
+    const idx = (Math.floor(((k % segs) + segs) % segs) + ring * 2) % PANES.length;
+    return C(0.92, rgb(PANES[idx], 0.8 + 0.3 * fbm(u * 4, v * 4)));
+  }],
+  glassshard: [32, 32, (u, v) => {
+    const P = [[-0.85, -0.5], [0.2, -0.9], [0.9, 0.1], [0.1, 0.85], [-0.6, 0.4]];
+    if (!pip(u, v, P)) return 0;
+    if (polyEdge(u, v, P) < 0.12) return [1, 0.12];
+    return [0.9, 0.85 + 0.15 * fbm(u * 3, v * 3)];
+  }],
+  // Origami: a paper crane, and a folded square.
+  crane: [128, 64, (u, v) => {
+    const x = u * 64, y = v * 32;
+    const facets = [
+      [[[-4, -6], [-46, 26], [-10, 4]], [0.98, 0.42, 0.34]], [[[-10, 4], [-46, 26], [-20, 6]], [0.86, 0.32, 0.26]],
+      [[[4, -6], [44, 28], [12, 4]], [0.8, 0.26, 0.2]], [[[12, 4], [44, 28], [28, 6]], [0.92, 0.36, 0.28]],
+      [[[-22, -8], [26, -8], [6, 6]], [0.9, 0.34, 0.27]], [[[-22, -8], [6, 6], [-14, 2]], [0.75, 0.24, 0.18]],
+      [[[26, -8], [40, 10], [34, -6]], [0.95, 0.4, 0.3]], [[[40, 10], [46, 8], [42, 14]], [0.85, 0.3, 0.24]],
+      [[[-22, -8], [-44, 4], [-30, -6]], [0.88, 0.32, 0.25]],
+    ];
+    for (const [tri, c] of facets) if (pip(x, y, tri)) return C(1, polyEdge(x, y, tri) < 0.8 ? rgb(c, 0.85) : c);
+    return 0;
+  }],
+  // A watercolor bloom: soft pigment with a darker drying edge.
+  waterblot: [64, 64, (u, v) => {
+    const [r, a] = polar(u, v);
+    const edge = 0.78 + 0.12 * Math.sin(a * 5 + 1) + 0.08 * (fbm(Math.cos(a) * 2 + 3, Math.sin(a) * 2 + 3) - 0.5) * 2;
+    if (r > edge) return 0;
+    const rim = smooth(edge - 0.12, edge, r);
+    return [0.45 + 0.4 * rim + 0.1 * fbm(u * 4, v * 4), 0.75 + 0.25 * rim];
+  }],
+  // Chalk: a rough circle and a rough underline.
+  chalkcircle: [128, 64, (u, v) => {
+    const [r, a] = polar(u, v);
+    const d = Math.abs(r - (0.85 + 0.04 * Math.sin(a * 3)));
+    const grain = fbm(u * 18, v * 18) > 0.42 ? 1 : 0.35;
+    return d < 0.05 && a < 2.9 + Math.PI ? (1 - d / 0.05) * grain : 0;
+  }],
+  chalkline: [128, 16, (u, v) => {
+    const d = Math.abs(v - 0.1 * Math.sin(u * 3));
+    const grain = fbm(u * 30, v * 6) > 0.4 ? 1 : 0.35;
+    return d < 0.5 ? (1 - d / 0.5) * grain * (1 - smooth(0.92, 1, Math.abs(u))) : 0;
+  }],
+  // Blueprint: a drafting grid, and a dimension line with end ticks.
+  bpgrid: [128, 64, (u, v) => {
+    const x = (u + 1) * 64, y = (v + 1) * 32;
+    const major = (x % 16) < 1 || (y % 16) < 1, minor = (x % 4) < 0.5 || (y % 4) < 0.5;
+    const fade = 1 - smooth(0.7, 1, Math.max(Math.abs(u), Math.abs(v)));
+    return (major ? 0.5 : minor ? 0.18 : 0) * fade;
+  }],
+  dimline: [128, 16, (u, v) => {
+    const x = u * 64, y = v * 8;
+    if (Math.abs(y) < 0.7 && Math.abs(x) < 60) return 1;
+    if (Math.abs(Math.abs(x) - 61) < 0.8 && Math.abs(y) < 7) return 1;
+    if (inTri(Math.abs(x), y, [60, 0], [52, 3], [52, -3])) return 1;
+    return 0;
+  }],
+  // A thumbprint pressed into clay.
+  thumbprint: [32, 32, (u, v) => {
+    const r = ell(u, v, 0, 0, 0.75, 0.95);
+    if (r > 1) return 0;
+    const ridge = Math.sin(Math.hypot(u * 1.2, v + 0.15) * 34) > 0.3;
+    return ridge ? 0.95 * (1 - smooth(0.75, 1, r)) : 0.3;
+  }],
+});
+
 const outDir = process.argv[2] || path.join(__dirname, '..', 'Media', 'Textures');
 fs.mkdirSync(outDir, { recursive: true });
 for (const [name, [w, h, fn, ss]] of Object.entries(TEXTURES)) {

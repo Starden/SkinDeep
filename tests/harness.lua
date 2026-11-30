@@ -246,7 +246,8 @@ function TakeTaxiNode(i) end
 function ToggleSheath() end
 playerDead = false
 function UnitIsDeadOrGhost(u) return u == "player" and playerDead end
-function GetSpellInfo(id) return id == 433 and "Food" or (id == 434 and "Drink" or (id == 8690 and "Hearthstone" or "Fireball")) end
+local spellNames = { [433] = "Food", [434] = "Drink", [8690] = "Hearthstone", [7620] = "Fishing", [16589] = "Noggenfogger Elixir" }
+function GetSpellInfo(id) return spellNames[id] or "Fireball" end
 -- Professions: slots 1-2 primary (Forever: 3 First Aid, 4 Fishing, 5 Cooking).
 profList = { { "Blacksmithing", 0, 164 }, { "Mining", 0, 186 } }
 function GetProfessions() return profList[1] and 1 or nil, profList[2] and 2 or nil, nil, nil, nil end
@@ -317,7 +318,7 @@ end
 
 -- Load the addon like the client: each file gets (addonName, ns).
 local ns = {}
-for _, file in ipairs({ "Skins.lua", "StyleSkins.lua", "ClassSkins.lua", "SpecSkins.lua", "FactionSkins.lua", "PvPSkins.lua", "ProfSkins.lua", "LootSkins.lua", "FunSkins.lua", "PopSkins.lua", "AnimeSkins.lua", "WorldSkins.lua", "RaceSkins.lua", "Effects.lua", "Core.lua", "Feats.lua", "Rotation.lua", "Engine.lua", "Jackpot.lua", "Options.lua", "Welcome.lua", "Share.lua" }) do
+for _, file in ipairs({ "Skins.lua", "StyleSkins.lua", "ClassSkins.lua", "SpecSkins.lua", "FactionSkins.lua", "PvPSkins.lua", "ProfSkins.lua", "LootSkins.lua", "FunSkins.lua", "PopSkins.lua", "AnimeSkins.lua", "WorldSkins.lua", "ObscureSkins.lua", "ArtSkins.lua", "RaceSkins.lua", "Effects.lua", "Core.lua", "Feats.lua", "Rotation.lua", "Engine.lua", "Jackpot.lua", "Options.lua", "Welcome.lua", "Share.lua" }) do
   local chunk, err = loadfile(ADDON_DIR .. "/" .. file)
   if not chunk then error(err) end
   chunk("SkinDeep", ns)
@@ -352,11 +353,11 @@ for _, id in ipairs(ns.SkinOrder) do if ns.Skins[id].group == "pop" then nPop = 
 check(nPop == 12, "12 pop skins, each with its feat (" .. nPop .. ")")
 local nWorld = 0
 for _, id in ipairs(ns.SkinOrder) do if ns.Skins[id].group == "world" then nWorld = nWorld + 1; if not ns.Feats.FeatForSkin(id) then unpaired[#unpaired + 1] = id end end end
-check(nWorld == 20, "20 world skins, each with its feat (" .. nWorld .. ")")
+check(nWorld == 33, "33 world skins (20 + 13 obscure), each with its feat (" .. nWorld .. ")")
 local nRace = 0
 for _, id in ipairs(ns.SkinOrder) do if ns.Skins[id].group == "race" then nRace = nRace + 1; if not ns.Feats.FeatForSkin(id) then unpaired[#unpaired + 1] = id end end end
 check(nRace == 8, "8 race skins, each with its feat (" .. nRace .. ")")
-check(#ns.SkinOrder == 183 and nClass == 37 and nFaction == 11 and nPvP == 19, "183 skins: 37 class (9 + 28 spec), 8 race, 11 faction, 19 PvP, 12 profession, 5 loot, 15 fun, 12 pop, 28 anime, 20 world (" .. #ns.SkinOrder .. ", " .. nClass .. ", " .. nFaction .. ", " .. nPvP .. ")")
+check(#ns.SkinOrder == 203 and nClass == 37 and nFaction == 11 and nPvP == 19, "203 skins: 37 class (9 + 28 spec), 8 race, 11 faction, 19 PvP, 12 profession, 5 loot, 15 fun, 12 pop, 28 anime, 33 world, 7 new styles (" .. #ns.SkinOrder .. ", " .. nClass .. ", " .. nFaction .. ", " .. nPvP .. ")")
 local styleUnpaired = {}
 for _, id in ipairs(ns.SkinOrder) do local sk = ns.Skins[id]; if not sk.group and id ~= "classic" and not ns.Feats.FeatForSkin(id) then styleUnpaired[#styleUnpaired + 1] = id end end
 check(#styleUnpaired == 0, "every style skin but Classic+ has a feat" .. (#styleUnpaired > 0 and (": missing " .. table.concat(styleUnpaired, ", ")) or ""))
@@ -664,7 +665,7 @@ for i = 1, 250 do
 end
 check(SkinDeepDB.counters.undead == 250, "Undead kills are counted (250)")
 check(not F.IsDone(F.ByID.scourge), "a feat whose skin is not released does not complete")
-check(#F.Visible() == 204, "unreleased feats are not listed (204 of 206 shown while two skins are held back)")
+check(#F.Visible() == 224, "unreleased feats are not listed (224 of 226 shown while two skins are held back)")
 local alive = { name = "Defias Pillager", ctype = "Humanoid" }
 units.nameplate2 = alive
 fire("UNIT_COMBAT", "nameplate2", "WOUND", "", 30, 1)
@@ -1477,7 +1478,9 @@ print("== world skins")
 do
   local F = ns.Feats
   local worldIds = {}
-  for _, id in ipairs(ns.SkinOrder) do if ns.Skins[id].group == "world" then worldIds[#worldIds + 1] = id; SkinDeepDB.feats[id] = nil end end
+  for _, id in ipairs(ns.SkinOrder) do
+    if ns.Skins[id].group == "world" and not F.FeatForSkin(id).secret then worldIds[#worldIds + 1] = id; SkinDeepDB.feats[id] = nil end
+  end
   for _, c in ipairs({ "kodos", "kobolds", "critters", "raptors", "elfDeaths", "stvQuests", "hitsJun", "hitsJan", "hitsMar", "claps", "deaths" }) do
     SkinDeepDB.counters[c] = nil
   end
@@ -1545,6 +1548,87 @@ do
   local back = false
   for _, w in ipairs(frames) do if w.kind == "FontString" and w.text == "999" and w.shown and (w.alpha or 1) > 0 then back = true end end
   check(back, "and shows again when it pops out")
+  run(3)
+end
+
+print("== obscure and art skins")
+do
+  local F = ns.Feats
+  local me = UnitName("player")
+  local ids = {}
+  for _, f in ipairs(F.ALL) do
+    local s = ns.Skins[f.skin]
+    if s and ((s.group == "world" and f.secret) or ({ stainedglass = 1, origami = 1, watercolor = 1, neonsign = 1, chalkboard = 1, blueprint = 1, claymation = 1 })[f.id]) then
+      ids[#ids + 1] = f.id; SkinDeepDB.feats[f.id] = nil
+    end
+  end
+  check(#ids == 20, "20 new feats (" .. #ids .. ")")
+  for _, c in ipairs({ "barrensHits", "tramRides", "chickens", "rezOffers", "fishingCasts", "ahVisits", "lootWins", "noggs", "whelps", "mankrik",
+                       "prayers", "bows", "waves", "nightHits", "quests", "crafts", "laughs" }) do SkinDeepDB.counters[c] = nil end
+  SkinDeepDB.bosses = {}
+  check(F.DisplayText(F.ByID.princess) == "Secret: The pride of the pumpkin patch.", "an obscure feat shows only its riddle")
+  -- Hits in the Barrens, and at night.
+  zoneName = "The Barrens"; SkinDeepDB.counters.barrensHits = 499
+  fire("UNIT_COMBAT", "target", "WOUND", "", 50, 1)
+  zoneName = "Elwynn Forest"
+  gameHour = 22; SkinDeepDB.counters.nightHits = 999
+  fire("UNIT_COMBAT", "target", "WOUND", "", 50, 1)
+  gameHour = 12
+  fire("UNIT_COMBAT", "target", "WOUND", "", 50, 1)
+  check(F.IsDone(F.ByID.barrenschat) and F.IsDone(F.ByID.neonsign) and SkinDeepDB.counters.nightHits == 1000,
+        "hits in the Barrens and at night earn Barrens Chat and Neon Sign (and a noon hit isn't at night)")
+  -- Bosses and kills.
+  for _, b in ipairs({ "Princess", "Gahz'rilla", "Broken Tooth" }) do F.Killed(b, "Beast") end
+  for _ = 1, 50 do F.Killed("Onyxian Whelp", "Dragonkin") end
+  check(F.IsDone(F.ByID.princess) and F.IsDone(F.ByID.bangthegong) and F.IsDone(F.ByID.brokentooth) and F.IsDone(F.ByID.manywhelps),
+        "Princess, Gahz'rilla, Broken Tooth and 50 whelps earn their skins")
+  -- The tram (entering it), resurrection offers, the auction house.
+  zoneName = "Ironforge"; fire("ZONE_CHANGED_NEW_AREA")
+  check((SkinDeepDB.counters.tramRides or 0) == 0, "Ironforge isn't the tram")
+  zoneName = "Deeprun Tram"
+  for _ = 1, 10 do fire("ZONE_CHANGED_NEW_AREA") end
+  zoneName = "Elwynn Forest"
+  for _ = 1, 10 do fire("RESURRECT_REQUEST", "Wes") end
+  for _ = 1, 50 do fire("AUCTION_HOUSE_SHOW") end
+  check(F.IsDone(F.ByID.deepruntram) and F.IsDone(F.ByID.jumpercables) and F.IsDone(F.ByID.undercut),
+        "the tram, resurrection offers and the auction house earn their skins")
+  -- Fishing and Noggenfogger.
+  for _ = 1, 500 do fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 7620) end
+  for _ = 1, 10 do fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 16589) end
+  check(F.IsDone(F.ByID.mrpinchy) and F.IsDone(F.ByID.noggenfogger), "500 casts of Fishing and 10 Noggenfoggers earn Mr. Pinchy and Noggenfogger")
+  -- Loot rolls won (others' don't count), Lost in Battle.
+  fire("CHAT_MSG_LOOT", "Wes won: |cffa335ee|Hitem:5001::|h[Epic]|h|r")
+  check((SkinDeepDB.counters.lootWins or 0) == 0, "a party member's win isn't yours")
+  for _ = 1, 25 do fire("CHAT_MSG_LOOT", "You won: |cffa335ee|Hitem:5001::|h[Epic]|h|r") end
+  fire("QUEST_TURNED_IN", 100, 0, 0)
+  check(not F.IsDone(F.ByID.lostinbattle), "another quest isn't Lost in Battle")
+  fire("QUEST_TURNED_IN", 4921, 0, 0)
+  check(F.IsDone(F.ByID.needroll) and F.IsDone(F.ByID.lostinbattle), "25 won rolls and Lost in Battle earn Need Roll and Lost in Battle")
+  -- Emotes.
+  for _ = 1, 50 do fire("CHAT_MSG_TEXT_EMOTE", "With arms flapping, you strut around. Cluck, Cluck, Chicken!", me) end
+  for _ = 1, 100 do fire("CHAT_MSG_TEXT_EMOTE", "You pray before the gods.", me) end
+  for _ = 1, 100 do fire("CHAT_MSG_TEXT_EMOTE", "You bow down graciously.", me) end
+  for _ = 1, 100 do fire("CHAT_MSG_TEXT_EMOTE", "You wave.", me) end
+  for _ = 1, 100 do fire("CHAT_MSG_TEXT_EMOTE", "You laugh.", me) end
+  fire("CHAT_MSG_TEXT_EMOTE", "You elbow Wes.", me)
+  check(F.IsDone(F.ByID.cluck) and F.IsDone(F.ByID.stainedglass) and F.IsDone(F.ByID.origami) and F.IsDone(F.ByID.watercolor)
+        and F.IsDone(F.ByID.claymation) and SkinDeepDB.counters.bows == 100,
+        "/chicken, /pray, /bow, /wave and /laugh earn their skins (and an elbow isn't a bow)")
+  -- Quests and crafts.
+  SkinDeepDB.counters.quests, SkinDeepDB.counters.crafts = 249, 249
+  fire("QUEST_TURNED_IN", 1, 0, 0)
+  fire("CHAT_MSG_LOOT", "You create: |cffffffff|Hitem:1251::|h[Linen Bandage]|h|r.")
+  check(F.IsDone(F.ByID.chalkboard) and F.IsDone(F.ByID.blueprint), "250 quests and 250 crafts earn Chalkboard and Blueprint")
+  local missing = {}
+  for _, id in ipairs(ids) do if not F.IsDone(F.ByID[id]) then missing[#missing + 1] = id end end
+  check(#missing == 0, "every new feat can be earned" .. (#missing > 0 and (": missing " .. table.concat(missing, ", ")) or ""))
+  run(3)
+  -- Barrens Chat writes its lines; a hit gets one.
+  ns.Engine.Spawn({ kind = "dmg", side = "out", amount = 777, crit = true, school = 1, skin = "barrenschat", dir = 1 })
+  run(0.8)
+  local lines = 0
+  for _, w in ipairs(frames) do if w.kind == "FontString" and w.text and w.text:find("%[1%. General%]") and w.shown and (w.alpha or 0) > 0 then lines = lines + 1 end end
+  check(lines >= 4, "a Barrens Chat crit floods General chat (" .. lines .. " lines)")
   run(3)
 end
 

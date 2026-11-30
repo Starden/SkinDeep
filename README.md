@@ -4,7 +4,7 @@
 
 SkinDeep replaces the numbers that pop over your enemies with animated, themed
 "damage skins": custom fonts, motion, colors, crit bursts and particles. It ships
-with 183 skins, including one for every class, talent tree and race, eleven faction
+with 203 skins, including one for every class, talent tree and race, eleven faction
 skins, nineteen PvP skins (up to Grand Marshal and High Warlord), twenty skins of
 Azeroth itself (the legendary weapons among them), seasonal skins, twelve
 pop-culture skins, twenty-eight anime-inspired skins, and a slot-machine skin
@@ -89,8 +89,8 @@ that stretches open), Frosted Glass, Edge Glow, Fast Charge, Read Receipt (typin
 dots, then a blue bubble: Delivered) and Ring Closer. They borrow a look, never a
 studio's or brand's names, logos or characters.
 
-**World skins** (the World tab): twenty skins of Azeroth, each earned in the
-world.
+**World skins** (the World tab): thirty-three skins of Azeroth, each earned in
+the world.
 - **Legendaries:** Windseeker (Thunderfury), Hand of Ragnaros (Sulfuras),
   Ashbringer and Atiesh. Each weapon is drawn from the game's own model, and its
   crits show the item's real icon and name in legendary orange.
@@ -100,6 +100,13 @@ world.
   a sheep), Raptor Pack, Wisp and Green Hills.
 - **Holidays and the Faire:** Midsummer Blaze, Lunar Lanterns, Egg Hunt, High
   Striker and Spirit Healer.
+- **Obscure Azeroth** (secret feats): Barrens Chat (General chat floods in until
+  someone asks where Mankrik's wife is), Princess, Deeprun Tram, CLUCK!, Jumper
+  Cables, Mr. Pinchy, Bang the Gong, Broken Tooth, Undercut! (beaten by one
+  copper), Need Roll, Noggenfogger, Many Whelps and Lost in Battle.
+
+**Art styles** (the Styles tab): Stained Glass, Origami, Watercolor, Neon Sign,
+Chalkboard, Blueprint and Claymation.
 
 **Anime skins** (the Anime tab): twenty-eight original takes on the genre's
 famous looks, each earned by a secret feat. Most Wanted (a wanted poster with

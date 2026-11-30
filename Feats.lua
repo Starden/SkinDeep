@@ -334,6 +334,42 @@ for _, f in ipairs(WORLD) do
     LIST[#LIST + 1] = f
 end
 
+-- Obscure Azeroth (ObscureSkins.lua): secret feats, riddles until found.
+local OBSCURE = {
+    { id = "barrenschat",  counter = "barrensHits",  goal = 500, hint = "Ask General chat.",                text = "Land 500 hits in the Barrens" },
+    { id = "princess",     boss = { "Princess" },                hint = "The pride of the pumpkin patch.",  text = "Slay Princess, the prize boar of Brackwell Pumpkin Patch" },
+    { id = "deepruntram",  counter = "tramRides",    goal = 10,  hint = "Mind the gap. And the water.",     text = "Ride the Deeprun Tram 10 times" },
+    { id = "cluck",        counter = "chickens",     goal = 50,  hint = "Bawk.",                            text = "/chicken 50 times" },
+    { id = "jumpercables", counter = "rezOffers",    goal = 10,  hint = "Clear!",                           text = "Be offered a resurrection 10 times" },
+    { id = "mrpinchy",     counter = "fishingCasts", goal = 500, hint = "Something in the water grants wishes.", text = "Cast your fishing line 500 times" },
+    { id = "bangthegong",  boss = { "Gahz'rilla" },              hint = "Ring for the hydra.",              text = "Defeat Gahz'rilla in Zul'Farrak" },
+    { id = "brokentooth",  boss = { "Broken Tooth" },            hint = "The fastest cat in the Badlands.", text = "Slay Broken Tooth" },
+    { id = "undercut",     counter = "ahVisits",     goal = 50,  hint = "Someone always beats you by a copper.", text = "Visit the auction house 50 times" },
+    { id = "needroll",     counter = "lootWins",     goal = 25,  hint = "Roll for it.",                     text = "Win 25 loot rolls" },
+    { id = "noggenfogger", counter = "noggs",        goal = 10,  hint = "Gadgetzan's finest elixir.",       text = "Drink Noggenfogger Elixir 10 times" },
+    { id = "manywhelps",   counter = "whelps",       goal = 50,  hint = "Handle it.",                       text = "Slay 50 whelps" },
+    { id = "lostinbattle", counter = "mankrik",      goal = 1,   hint = "Mankrik is still looking.",        text = "Complete Lost in Battle for Mankrik" },
+}
+for _, f in ipairs(OBSCURE) do
+    f.skin, f.secret = f.id, true
+    LIST[#LIST + 1] = f
+end
+
+-- Art styles (ArtSkins.lua).
+local ART = {
+    { id = "stainedglass", counter = "prayers",   goal = 100,  text = "/pray 100 times" },
+    { id = "origami",      counter = "bows",      goal = 100,  text = "/bow 100 times" },
+    { id = "watercolor",   counter = "waves",     goal = 100,  text = "/wave 100 times" },
+    { id = "neonsign",     counter = "nightHits", goal = 1000, text = "Land 1,000 hits at night (9 PM to 5 AM server time)" },
+    { id = "chalkboard",   counter = "quests",    goal = 250,  text = "Complete 250 quests" },
+    { id = "blueprint",    counter = "crafts",    goal = 250,  text = "Craft 250 items with a profession" },
+    { id = "claymation",   counter = "laughs",    goal = 100,  text = "/laugh 100 times" },
+}
+for _, f in ipairs(ART) do
+    f.skin = f.id
+    LIST[#LIST + 1] = f
+end
+
 -- Loot skins (LootSkins.lua): loot an item of that quality or better
 -- (2 Uncommon, 3 Rare, 4 Epic, 5 Legendary), or wear a whole item set.
 local LOOT_FEATS = {
@@ -403,7 +439,7 @@ local NAME_PREFIX = {
     ["Bloodsail "] = "bloodsail", ["Twilight "] = "twilight",
 }
 local NAME_CONTAINS = {
-    Murloc = "murloc", Savannah = "savannah", Kodo = "kodos", Kobold = "kobolds", Raptor = "raptors", Gurubashi = "gurubashi", Hakkari = "gurubashi", Silithid = "silithid", Qiraji = "silithid",
+    Murloc = "murloc", Savannah = "savannah", Kodo = "kodos", Kobold = "kobolds", Raptor = "raptors", Whelp = "whelps", Gurubashi = "gurubashi", Hakkari = "gurubashi", Silithid = "silithid", Qiraji = "silithid",
 }
 local CREATURE_TYPE = { Undead = "undead", Dragonkin = "dragonkin", Mechanical = "mechanical", Elemental = "elemental",
                         Giant = "giant", Demon = "demon", Critter = "critters" }
@@ -898,6 +934,7 @@ function Feats.LinkQuality(text)
 end
 
 -- Your own loot only ("You receive loot", not a party member's).
+local wonPattern
 function Feats.OnLootMessage(msg)
     msg = ns.Plain(msg, "string")
     if not msg or not db() then return end
@@ -917,6 +954,11 @@ function Feats.OnLootMessage(msg)
         end
         if #createPatterns == 0 then createPatterns[1] = "^You create: (.+)" end
     end
+    -- Need Roll: a loot roll you won.
+    if not wonPattern then
+        wonPattern = lootPattern(rawget(_G, "LOOT_ROLL_YOU_WON")) or "^You won: (.+)"
+    end
+    if msg:match(wonPattern) then bump("lootWins"); return end
     -- Transmute: something you made ("You create: [Linen Bandage].").
     for _, p in ipairs(createPatterns) do
         if msg:match(p) then bump("crafts"); return end
@@ -1111,6 +1153,8 @@ function Feats.OnCombat(unit, action, flags, amount, school)
     bump("hits")
     local zone = ns.Plain(call(rawget(_G, "GetRealZoneText")), "string")
     if zone and COLD_ZONES[zone] then bump("coldHits") end
+    if zone == "The Barrens" then bump("barrensHits") end
+    if Feats.IsNight() then bump("nightHits") end
     local day = dayKey()
     if day and not db().fightDays[day] then
         db().fightDays[day] = true
@@ -1365,7 +1409,8 @@ for _, e in ipairs({ "PLAYER_FLAGS_CHANGED", "PLAYER_DEAD", "CHAT_MSG_TEXT_EMOTE
                      "NAME_PLATE_UNIT_REMOVED", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_MONEY", "PLAYER_LEVEL_UP",
                      "PLAYER_PVP_RANK_CHANGED", "CURRENCY_DISPLAY_UPDATE", "PVP_MATCH_COMPLETE", "CHAT_MSG_SYSTEM",
                      "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_MOUNT_DISPLAY_CHANGED", "MAIL_SEND_SUCCESS", "QUEST_TURNED_IN",
-                     "PLAYER_ALIVE", "PLAYER_UNGHOST", "CHAT_MSG_WHISPER_INFORM", "PARTY_INVITE_REQUEST", "SCREENSHOT_SUCCEEDED" }) do
+                     "PLAYER_ALIVE", "PLAYER_UNGHOST", "CHAT_MSG_WHISPER_INFORM", "PARTY_INVITE_REQUEST", "SCREENSHOT_SUCCEEDED",
+                     "ZONE_CHANGED_NEW_AREA", "RESURRECT_REQUEST", "AUCTION_HOUSE_SHOW" }) do
     pcall(events.RegisterEvent, events, e)
 end
 events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
@@ -1430,6 +1475,12 @@ events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
         bump("invites")
     elseif event == "SCREENSHOT_SUCCEEDED" then
         bump("screenshots")
+    elseif event == "ZONE_CHANGED_NEW_AREA" then
+        if ns.Plain(call(rawget(_G, "GetRealZoneText")), "string") == "Deeprun Tram" then bump("tramRides") end
+    elseif event == "RESURRECT_REQUEST" then
+        bump("rezOffers")
+    elseif event == "AUCTION_HOUSE_SHOW" then
+        bump("ahVisits")
     elseif event == "CHAT_MSG_TEXT_EMOTE" then
         -- Your own /dance ("You burst into dance." / "You dance with ...").
         local text, sender = ns.Plain(a, "string"), ns.Plain(b, "string")
@@ -1463,6 +1514,7 @@ events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
             elseif lower:find("%f[%a]hug") then
                 bump("hugs")
             elseif lower:find("pray", 1, true) then
+                bump("prayers")
                 if Feats.IsNight() then bump("nightPrayers") end
             elseif lower:find("%f[%a]cry") then
                 bump("cries")
@@ -1470,6 +1522,14 @@ events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
                 bump("angers")
             elseif lower:find("%f[%a]clap") or lower:find("applaud", 1, true) then
                 bump("claps")
+            elseif lower:find("chicken", 1, true) or lower:find("cluck", 1, true) then
+                bump("chickens")
+            elseif lower:find("%f[%a]bow") then
+                bump("bows")
+            elseif lower:find("%f[%a]wave") then
+                bump("waves")
+            elseif lower:find("laugh", 1, true) then
+                bump("laughs")
             end
         end
     elseif event == "CHAT_MSG_LOOT" then
@@ -1479,7 +1539,9 @@ events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
         local name = spellName(ns.Plain(c, "number"))
         if name == "Food" or (name and name:find("^Food ")) then bump("meals")
         elseif name == "Drink" or (name and name:find("^Drink ")) then bump("drinks")
-        elseif name == "Hearthstone" then bump("hearths") end
+        elseif name == "Hearthstone" then bump("hearths")
+        elseif name == "Fishing" then bump("fishingCasts")
+        elseif name and name:find("Noggenfogger", 1, true) then bump("noggs") end
         checkMount()
     elseif event == "PLAYER_MOUNT_DISPLAY_CHANGED" then
         checkMount()
@@ -1489,6 +1551,7 @@ events:SetScript("OnEvent", function(_, event, a, b, c, d, e)
         bump("quests")
         local zone = ns.Plain(call(rawget(_G, "GetRealZoneText")), "string")
         if zone == "Stranglethorn Vale" then bump("stvQuests") end
+        if ns.Plain(a, "number") == 4921 then raise("mankrik", 1) end
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         -- Midnight Chime: boots going on (slot 8, feet), not coming off.
         if ns.Plain(a, "number") == 8 and ns.Plain(call(rawget(_G, "GetInventoryItemLink"), "player", 8), "string") then bump("shoes") end
